@@ -1,0 +1,43 @@
+.notification-count {
+  position: absolute;
+  top: -8px;
+  right: -10px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  display: grid;
+  place-items: center;
+  border: 2px solid #fff;
+  border-radius: 12px;
+  background: #d76658;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.match-note {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 12px;
+  color: #477a99;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.admin-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.admin-actions form {
+  margin: 0;
+}
+
+@media (max-width: 520px) {
+  .admin-actions {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
