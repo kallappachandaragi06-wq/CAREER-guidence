@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} | Pathfinder{% endblock %}
+{% block body_class %}auth-page{% endblock %}
+{% block public_content %}
+<div class="auth-shell">
+  <aside class="auth-aside">
+    <a class="brand" href="{{ url_for('login') }}"><span class="brand-mark"><i class="fa-solid fa-compass"></i></span><span>pathfinder<small>CAREER PORTAL</small></span></a>
+    <div><p class="eyebrow">A clearer next step</p><h1>Your future is a path you can explore.</h1><p>Discover careers, build practical skills and keep your opportunities in one thoughtful space.</p></div>
+    <div class="auth-quote">A student-first space for curious minds.</div>
+  </aside>
+  <section class="auth-form-side">
+    <p class="eyebrow">{% if mode == 'register' %}GET STARTED{% elif mode == 'admin' %}RESTRICTED ACCESS{% else %}STUDENT PORTAL{% endif %}</p>
+    <h2>{{ title }}</h2>
+    <p>{% if mode == 'register' %}Create a private space for your career journey.{% elif mode == 'admin' %}Sign in with your local administrator account.{% else %}Pick up where your career exploration left off.{% endif %}</p>
+    <form class="auth-form" method="post">
+      {% if mode == 'register' %}
+      <div class="form-field"><label for="name">Full name</label><input id="name" name="name" autocomplete="name" required></div>
+      <div class="form-field"><label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" required></div>
+      <div class="form-field"><label for="password">Password</label><input id="password" name="password" type="password" minlength="8" autocomplete="new-password" required><span class="help-text">Use at least 8 characters.</span></div>
+      <div class="form-grid"><div class="form-field"><label for="college">College</label><input id="college" name="college" required></div><div class="form-field"><label for="department">Department</label><input id="department" name="department" required></div><div class="form-field full"><label for="year">Year of study</label><select id="year" name="year" required><option value="">Select your year</option><option>Year 1</option><option>Year 2</option><option>Year 3</option><option>Year 4</option><option>Other</option></select></div></div>
+      {% elif mode == 'admin' %}
+      <div class="form-field"><label for="username">Username</label><input id="username" name="username" autocomplete="username" required></div>
+      <div class="form-field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required></div>
+      {% else %}
+      <div class="form-field"><label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" required></div>
+      <div class="form-field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required></div>
+      {% endif %}
+      <button class="btn" type="submit">{% if mode == 'register' %}Create account <i class="fa-solid fa-arrow-right"></i>{% elif mode == 'admin' %}Sign in to admin{% else %}Sign in <i class="fa-solid fa-arrow-right"></i>{% endif %}</button>
+    </form>
+    <div class="auth-foot">{% if mode == 'register' %}Already registered? <a href="{{ url_for('login') }}">Sign in</a>{% elif mode == 'admin' %}<a href="{{ url_for('login') }}">Return to student sign in</a>{% else %}New to Pathfinder? <a href="{{ url_for('register') }}">Create your account</a>{% endif %}</div>
+  </section>
+</div>
+{% endblock %}
