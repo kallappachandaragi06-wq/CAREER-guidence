@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}Edit wallet record | Pathfinder{% endblock %}
+{% block section_name %}Skill Proof Wallet{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">YOUR PRIVATE COLLECTION</p>
+    <h1>Edit wallet record</h1>
+    <p>Update your saved skill, course, certificate or achievement.</p>
+  </div>
+  <a class="btn btn-outline" href="{{ url_for('wallet') }}">Back to wallet</a>
+</div>
+<section class="panel form-panel">
+  <form method="post" enctype="multipart/form-data">
+    <div class="form-grid">
+      <div class="form-field">
+        <label for="kind">Record type</label>
+        <select id="kind" name="kind" required>
+          {% for kind in ['Technical skill','Soft skill','Certificate','Achievement','Completed course'] %}
+          <option value="{{ kind }}" {{ 'selected' if item.kind == kind }}>{{ kind }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-field">
+        <label for="title">Title</label>
+        <input id="title" name="title" value="{{ item.title }}" maxlength="140" required>
+      </div>
+      <div class="form-field full">
+        <label for="details">Notes</label>
+        <textarea id="details" name="details">{{ item.details }}</textarea>
+      </div>
+      <div class="form-field full">
+        <label for="document">Replace certificate document or image</label>
+        <input id="document" type="file" name="document" accept=".pdf,.png,.jpg,.jpeg">
+        <span class="help-text">PDF, PNG or JPG · max 8 MB. Leave empty to keep the current file.</span>
+        {% if item.file_name %}
+        <a class="subtle-link small" href="{{ url_for('wallet_file', item_id=item.id) }}" target="_blank" rel="noopener">View current attachment</a>
+        {% endif %}
+      </div>
+    </div>
+    <div class="form-actions">
+      <a class="btn btn-outline" href="{{ url_for('wallet') }}">Cancel</a>
+      <button class="btn" type="submit">Save changes <i class="fa-solid fa-check"></i></button>
+    </div>
+  </form>
+</section>
+{% endblock %}
