@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Edit {{ entity }} | Pathfinder{% endblock %}
+{% block section_name %}Portal Admin{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">PORTAL CONTENT</p>
+    <h1>Edit {{ entity }} record</h1>
+    <p>Update “{{ record_title }}” in the student reference library.</p>
+  </div>
+  <a class="btn btn-outline" href="{{ url_for('admin_dashboard') }}">Back to admin</a>
+</div>
+<section class="panel form-panel">
+  <form method="post">
+    <div class="form-grid">
+      {% for field in fields %}
+      <div class="form-field {{ 'full' if field.kind == 'textarea' else '' }}">
+        <label for="{{ field.name }}">{{ field.label }}</label>
+        {% if field.kind == 'textarea' %}
+        <textarea id="{{ field.name }}" name="{{ field.name }}" required>{{ field.value }}</textarea>
+        {% else %}
+        <input id="{{ field.name }}" type="{{ field.kind }}" name="{{ field.name }}" value="{{ field.value }}" {{ 'required' if field.name != 'tags' }}>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    <div class="form-actions">
+      <a class="btn btn-outline" href="{{ url_for('admin_dashboard') }}">Cancel</a>
+      <button class="btn" type="submit">Save changes <i class="fa-solid fa-check"></i></button>
+    </div>
+  </form>
+</section>
+{% endblock %}
