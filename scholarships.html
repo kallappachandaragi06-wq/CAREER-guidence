@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% block title %}Scholarships | Pathfinder{% endblock %}
+{% block section_name %}Scholarships{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">FUNDING TO EXPLORE</p>
+    <h1>Scholarship awareness</h1>
+    <p>Browse sample listings and verify every detail with the provider before applying.</p>
+  </div>
+  <span class="badge badge-warm"><i class="fa-solid fa-triangle-exclamation"></i>&nbsp; Samples, not verified awards</span>
+</div>
+<section class="panel" style="margin-bottom:17px">
+  <div class="panel-heading">
+    <div>
+      <h2>Check potential fit</h2>
+      <p class="muted small">Education-level matching is a basic screen, not an official eligibility decision.</p>
+    </div>
+  </div>
+  <form class="filter-form" method="get">
+    <div class="search-wrap">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input aria-label="Search scholarships" name="q" value="{{ query }}" placeholder="Search award or criteria">
+    </div>
+    <select aria-label="Education level" name="level">
+      <option value="">All education levels</option>
+      {% for option in ['Undergraduate','Any undergraduate year'] %}
+      <option value="{{ option }}" {{ 'selected' if selected_level == option }}>{{ option }}</option>
+      {% endfor %}
+    </select>
+    <label class="small muted" for="income">Annual household income (optional)</label>
+    <input id="income" name="income" type="number" min="0" step="100" value="{{ income }}" placeholder="Amount">
+    <button class="btn btn-small" type="submit">Check listings</button>
+  </form>
+  {% if selected_level or income %}
+  <p class="help-text" style="margin-top:11px">
+    {% if selected_level %}Potential results are matched by education level only.{% endif %}
+    Sample records have no validated income thresholds, so income is not used to filter them. Confirm eligibility and dates with an official provider.
+  </p>
+  {% endif %}
+</section>
+<div class="cards-grid">
+  {% for award in scholarships %}
+  <article class="content-card scholarship-card">
+    <div class="row-between">
+      <span class="badge">{{ award.level }}</span>
+      <span class="badge badge-demo">Sample data</span>
+    </div>
+    {% if selected_level and award.id in potential_ids %}
+    <p class="match-note"><i class="fa-solid fa-circle-check"></i> Potential education-level match</p>
+    {% endif %}
+    <h3>{{ award.name }}</h3>
+    <p>{{ award.description }}</p>
+    <p>
+      <strong>Eligibility:</strong> {{ award.eligibility }}<br>
+      <strong>Income:</strong> {{ award.income }}<br>
+      <strong>Amount:</strong> {{ award.amount }}
+    </p>
+    <div class="card-footer">
+      <div>
+        <span class="small muted">Illustrative application date</span>
+        <strong class="small" style="display:block;color:#4b6176">{{ award.deadline }}</strong>
+      </div>
+      {% if award.url != '#' %}
+      <a class="subtle-link" href="{{ award.url }}" target="_blank" rel="noopener">Provider details <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+      {% else %}
+      <span class="muted small">Sample only · no application link</span>
+      {% endif %}
+      {% if award.id in saved_ids %}
+      <span class="badge badge-green">Saved</span>
+      {% else %}
+      <form method="post" action="{{ url_for('save_item') }}">
+        <input type="hidden" name="item_type" value="scholarship">
+        <input type="hidden" name="item_id" value="{{ award.id }}">
+        <input type="hidden" name="title" value="{{ award.name }}">
+        <input type="hidden" name="deadline" value="{{ award.deadline }}">
+        <button class="btn btn-small btn-light" type="submit"><i class="fa-regular fa-bookmark"></i> Save</button>
+      </form>
+      {% endif %}
+    </div>
+  </article>
+  {% else %}
+  <div class="empty-state" style="grid-column:1/-1">No sample listings match those filters.</div>
+  {% endfor %}
+</div>
+{% endblock %}
