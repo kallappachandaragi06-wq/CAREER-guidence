@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f2f7fc">
+  <title>{% block title %}Pathfinder | Career Portal{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='feature.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+{% if current_student or session.get('admin_id') %}
+<div class="app-shell">
+  {% if current_student %}
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="{{ url_for('dashboard') }}"><span class="brand-mark"><i class="fa-solid fa-compass"></i></span><span>pathfinder<small>CAREER PORTAL</small></span></a>
+    <div class="sidebar-label">WORKSPACE</div>
+    <nav class="side-nav" aria-label="Main navigation">
+      <a class="nav-link {{ 'active' if request.endpoint == 'dashboard' }}" href="{{ url_for('dashboard') }}"><i class="fa-solid fa-table-columns"></i>Dashboard</a>
+      <a class="nav-link {{ 'active' if request.endpoint == 'profile' }}" href="{{ url_for('profile') }}"><i class="fa-regular fa-user"></i>My Profile</a>
+      <a class="nav-link {{ 'active' if request.endpoint == 'assessment' }}" href="{{ url_for('assessment') }}"><i class="fa-solid fa-sliders"></i>Interest & Skills</a>
+      <a class="nav-link {{ 'active' if request.endpoint == 'recommendations' }}" href="{{ url_for('recommendations') }}"><i class="fa-solid fa-wand-magic-sparkles"></i>Recommendations</a>
+      <a class="nav-link {{ 'active' if request.endpoint == 'trial_room' }}" href="{{ url_for('trial_room') }}"><i class="fa-solid fa-flask"></i>Career Trial Room</a>
+      <a class="nav-link {{ 'active' if request.endpoint in ['wallet','delete_wallet_item','edit_wallet_item','wallet_file'] }}" href="{{ url_for('wallet') }}"><i class="fa-solid fa-award"></i>Skill Proof Wallet</a>
+      <a class="nav-link {{ 'active' if request.endpoint == 'aptitude' }}" href="{{ url_for('aptitude') }}"><i class="fa-regular fa-circle-question"></i>Aptitude Prep</a>
+      <a class="nav-link {{ 'active' if request.endpoint == 'scholarships' }}" href="{{ url_for('scholarships') }}"><i class="fa-solid fa-graduation-cap"></i>Scholarships</a>
+      <a class="nav-link {{ 'active' if request.endpoint == 'deadlines' }}" href="{{ url_for('deadlines') }}"><i class="fa-regular fa-calendar-check"></i>Deadline Tracker</a>
+      <a class="nav-link {{ 'active' if request.endpoint == 'guidance' }}" href="{{ url_for('guidance') }}"><i class="fa-solid fa-route"></i>Career Guidance</a>
+    </nav>
+    <div class="sidebar-bottom">
+      <a class="nav-link" href="{{ url_for('admin_login') }}"><i class="fa-solid fa-shield-halved"></i>Portal admin</a>
+      <a class="nav-link logout-link" href="{{ url_for('logout') }}"><i class="fa-solid fa-arrow-right-from-bracket"></i>Log out</a>
+      <div class="sidebar-user"><span class="avatar">{{ current_student.name[:1]|upper }}</span><span><strong>{{ current_student.name }}</strong><small>{{ current_student.department or 'Student account' }}</small></span></div>
+    </div>
+  </aside>
+  {% endif %}
+  <main class="main-area"{% if not current_student %} style="margin-left:0"{% endif %}>
+    {% if current_student %}
+    <header class="topbar"><button class="icon-button menu-toggle" id="menuToggle" aria-label="Open navigation"><i class="fa-solid fa-bars"></i></button><div class="breadcrumb">Student workspace <span>/</span> <strong>{% block section_name %}Overview{% endblock %}</strong></div><div class="topbar-right"><a class="top-icon" href="{{ url_for('deadlines') }}" aria-label="{{ deadline_alert_count }} upcoming deadline reminders" title="{{ deadline_alert_count }} deadline reminders in the next 7 days"><i class="fa-regular fa-bell"></i>{% if deadline_alert_count %}<span class="notification-count">{{ deadline_alert_count }}</span>{% endif %}</a><span class="top-date">{{ current_student.college or 'Your career space' }}</span><span class="avatar avatar-small">{{ current_student.name[:1]|upper }}</span></div></header>
+    {% else %}
+    <header class="topbar"><div class="breadcrumb">Pathfinder <span>/</span> <strong>Administration</strong></div><div class="topbar-right"><a class="subtle-link" href="{{ url_for('admin_logout') }}">Sign out</a></div></header>
+    {% endif %}
+    <section class="page-content">
+      {% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}<div class="flash-stack">{% for category,message in messages %}<div class="flash flash-{{ category }}"><i class="fa-solid {{ 'fa-circle-check' if category == 'success' else 'fa-circle-info' if category == 'info' else 'fa-circle-exclamation' }}"></i>{{ message }}<button type="button" class="flash-close" aria-label="Dismiss"><i class="fa-solid fa-xmark"></i></button></div>{% endfor %}</div>{% endif %}{% endwith %}
+      {% block content %}{% endblock %}
+    </section>
+  </main>
+</div>
+{% else %}
+  {% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}<div class="auth-flashes">{% for category,message in messages %}<div class="flash flash-{{ category }}">{{ message }}</div>{% endfor %}</div>{% endif %}{% endwith %}
+  {% block public_content %}{% endblock %}
+{% endif %}
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>
