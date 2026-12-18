@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+{% block title %}Portal Admin | Pathfinder{% endblock %}
+{% block section_name %}Portal Admin{% endblock %}
+{% block content %}
+<div class="admin-bar">
+  <div>
+    <strong>Pathfinder administration</strong>
+    <div class="small" style="color:#c8dce9;margin-top:3px">Manage student-facing reference content</div>
+  </div>
+  <a href="{{ url_for('admin_logout') }}"><i class="fa-solid fa-arrow-right-from-bracket"></i> Sign out</a>
+</div>
+<div class="admin-stats">
+  <div class="admin-stat"><strong>{{ stats.students }}</strong><small>Students</small></div>
+  <div class="admin-stat"><strong>{{ stats.careers }}</strong><small>Career paths</small></div>
+  <div class="admin-stat"><strong>{{ stats.opportunities }}</strong><small>Opportunities</small></div>
+  <div class="admin-stat"><strong>{{ stats.scholarships }}</strong><small>Scholarships</small></div>
+  <div class="admin-stat"><strong>{{ stats.tests }}</strong><small>Practice tests</small></div>
+</div>
+
+<section class="panel" style="margin-bottom:17px">
+  <div class="panel-heading">
+    <div><p class="eyebrow">REGISTERED USERS</p><h2>Students</h2></div>
+    <span class="badge">Private account details</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Name</th><th>Email</th><th>College</th><th>Department</th><th>Year</th><th>Joined</th></tr></thead>
+      <tbody>
+      {% for student in students %}
+        <tr><td>{{ student.name }}</td><td>{{ student.email }}</td><td>{{ student.college }}</td><td>{{ student.department }}</td><td>{{ student.year }}</td><td>{{ student.created_at[:10] }}</td></tr>
+      {% else %}
+        <tr><td colspan="6">No student accounts yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<div class="admin-forms">
+  <form class="admin-form" method="post">
+    <h3>Add career information</h3><input type="hidden" name="entity" value="career">
+    <div class="form-grid">
+      <div class="form-field"><label for="career-title">Title</label><input id="career-title" name="title" required></div>
+      <div class="form-field"><label for="career-field">Field</label><input id="career-field" name="field" required></div>
+      <div class="form-field full"><label for="career-description">Description</label><textarea id="career-description" name="description" required></textarea></div>
+      <div class="form-field"><label for="career-skills">Skills</label><input id="career-skills" name="skills" required></div>
+      <div class="form-field"><label for="career-tools">Tools</label><input id="career-tools" name="tools" required></div>
+      <div class="form-field"><label for="career-responsibilities">Responsibilities</label><textarea id="career-responsibilities" name="responsibilities" required></textarea></div>
+      <div class="form-field"><label for="career-growth">Growth path</label><textarea id="career-growth" name="growth" required></textarea></div>
+    </div>
+    <div class="form-actions"><button class="btn btn-small" type="submit">Add career</button></div>
+  </form>
+
+  <form class="admin-form" method="post">
+    <h3>Add opportunity or course</h3><input type="hidden" name="entity" value="opportunity">
+    <div class="form-grid">
+      <div class="form-field"><label for="opp-title">Title</label><input id="opp-title" name="title" required></div>
+      <div class="form-field"><label for="opp-category">Category</label><select id="opp-category" name="category"><option>Career option</option><option>Online course</option><option>Internship</option><option>Placement</option><option>Skill program</option></select></div>
+      <div class="form-field full"><label for="opp-description">Description</label><textarea id="opp-description" name="description" required></textarea></div>
+      <div class="form-field"><label for="opp-skills">Skills</label><input id="opp-skills" name="skills" required></div>
+      <div class="form-field"><label for="opp-eligibility">Eligibility</label><input id="opp-eligibility" name="eligibility" required></div>
+      <div class="form-field"><label for="opp-url">Application / resource URL</label><input id="opp-url" name="url" type="url" required></div>
+      <div class="form-field"><label for="opp-tags">Matching tags</label><input id="opp-tags" name="tags" placeholder="technology,data,design"></div>
+    </div>
+    <div class="form-actions"><button class="btn btn-small" type="submit">Add opportunity</button></div>
+  </form>
+
+  <form class="admin-form" method="post">
+    <h3>Add scholarship information</h3><input type="hidden" name="entity" value="scholarship">
+    <div class="form-grid">
+      <div class="form-field"><label for="scholarship-name">Name</label><input id="scholarship-name" name="name" required></div>
+      <div class="form-field"><label for="scholarship-level">Education level</label><input id="scholarship-level" name="level" required></div>
+      <div class="form-field full"><label for="scholarship-description">Description</label><textarea id="scholarship-description" name="description" required></textarea></div>
+      <div class="form-field"><label for="scholarship-eligibility">Eligibility criteria</label><input id="scholarship-eligibility" name="eligibility" required></div>
+      <div class="form-field"><label for="scholarship-income">Income criteria</label><input id="scholarship-income" name="income" required></div>
+      <div class="form-field"><label for="scholarship-amount">Amount</label><input id="scholarship-amount" name="amount" required></div>
+      <div class="form-field"><label for="scholarship-deadline">Last application date</label><input id="scholarship-deadline" type="date" name="deadline" required></div>
+      <div class="form-field full"><label for="scholarship-url">Application URL</label><input id="scholarship-url" name="url" type="url" required></div>
+    </div>
+    <div class="form-actions"><button class="btn btn-small" type="submit">Add scholarship</button></div>
+  </form>
+
+  <form class="admin-form" method="post">
+    <h3>Add aptitude question</h3><input type="hidden" name="entity" value="question">
+    <div class="form-grid">
+      <div class="form-field"><label for="question-category">Category</label><select id="question-category" name="category"><option>Quantitative</option><option>Logical</option><option>Verbal</option><option>Technical</option></select></div>
+      <div class="form-field"><label for="question-difficulty">Difficulty</label><select id="question-difficulty" name="difficulty"><option>Easy</option><option>Medium</option><option>Hard</option></select></div>
+      <div class="form-field full"><label for="question-prompt">Question</label><textarea id="question-prompt" name="prompt" required></textarea></div>
+      <div class="form-field"><label for="question-answer">Correct answer (exact option text)</label><input id="question-answer" name="answer" required></div>
+      <div class="form-field"><label for="question-option-a">Option A</label><input id="question-option-a" name="option_a" required></div>
+      <div class="form-field"><label for="question-option-b">Option B</label><input id="question-option-b" name="option_b" required></div>
+      <div class="form-field"><label for="question-option-c">Option C</label><input id="question-option-c" name="option_c" required></div>
+      <div class="form-field"><label for="question-option-d">Option D</label><input id="question-option-d" name="option_d" required></div>
+      <div class="form-field full"><label for="question-explanation">Explanation</label><textarea id="question-explanation" name="explanation" required></textarea></div>
+    </div>
+    <div class="form-actions"><button class="btn btn-small" type="submit">Add question</button></div>
+  </form>
+</div>
+
+<section class="panel" style="margin-top:17px">
+  <div class="panel-heading">
+    <div><p class="eyebrow">CONTENT OVERVIEW</p><h2>Current reference records</h2></div>
+    <span class="help-text">Edit and remove career, opportunity, scholarship and question records.</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Type</th><th>Title</th><th>Category / field</th><th>Actions</th></tr></thead>
+      <tbody>
+      {% for record in careers %}
+        <tr><td>Career</td><td>{{ record.title }}</td><td>{{ record.field }}</td><td class="admin-actions"><a class="btn btn-small btn-light" href="{{ url_for('admin_edit', entity='career', item_id=record.id) }}">Edit</a><form method="post" action="{{ url_for('admin_delete', entity='career', item_id=record.id) }}" onsubmit="return confirm('Delete this career record?')"><button class="btn btn-small btn-danger" type="submit">Delete</button></form></td></tr>
+      {% endfor %}
+      {% for record in opportunities %}
+        <tr><td>Opportunity</td><td>{{ record.title }}</td><td>{{ record.category }}</td><td class="admin-actions"><a class="btn btn-small btn-light" href="{{ url_for('admin_edit', entity='opportunity', item_id=record.id) }}">Edit</a><form method="post" action="{{ url_for('admin_delete', entity='opportunity', item_id=record.id) }}" onsubmit="return confirm('Delete this opportunity?')"><button class="btn btn-small btn-danger" type="submit">Delete</button></form></td></tr>
+      {% endfor %}
+      {% for record in scholarships %}
+        <tr><td>Scholarship</td><td>{{ record.name }}</td><td>{{ record.level }}</td><td class="admin-actions"><a class="btn btn-small btn-light" href="{{ url_for('admin_edit', entity='scholarship', item_id=record.id) }}">Edit</a><form method="post" action="{{ url_for('admin_delete', entity='scholarship', item_id=record.id) }}" onsubmit="return confirm('Delete this scholarship?')"><button class="btn btn-small btn-danger" type="submit">Delete</button></form></td></tr>
+      {% endfor %}
+      {% for record in questions %}
+        <tr><td>Question</td><td>{{ record.prompt }}</td><td>{{ record.category }} · {{ record.difficulty }}</td><td class="admin-actions"><a class="btn btn-small btn-light" href="{{ url_for('admin_edit', entity='question', item_id=record.id) }}">Edit</a><form method="post" action="{{ url_for('admin_delete', entity='question', item_id=record.id) }}" onsubmit="return confirm('Delete this question?')"><button class="btn btn-small btn-danger" type="submit">Delete</button></form></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
