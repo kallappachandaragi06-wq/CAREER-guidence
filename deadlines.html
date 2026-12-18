@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}Deadline Tracker | Pathfinder{% endblock %}
+{% block section_name %}Deadline Tracker{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">ONE PLACE TO KEEP TRACK</p>
+    <h1>Deadline tracker</h1>
+    <p>Save opportunities, add your own dates and mark applications when they’re complete.</p>
+  </div>
+  <span class="badge">{{ items|selectattr('status','equalto','Upcoming')|list|length }} open items</span>
+</div>
+<div class="grid dashboard-grid">
+  <section class="panel span-4">
+    <div class="panel-heading">
+      <div><p class="eyebrow">ADD A REMINDER</p><h2>New deadline</h2></div>
+    </div>
+    <form method="post" class="section-stack">
+      <input type="hidden" name="item_type" value="custom">
+      <div class="form-field">
+        <label for="title">Application or task</label>
+        <input id="title" name="title" placeholder="e.g. Submit internship application" maxlength="160" required>
+      </div>
+      <div class="form-field">
+        <label for="deadline">Deadline</label>
+        <input id="deadline" type="date" name="deadline" min="{{ today }}">
+      </div>
+      <button class="btn" type="submit">Add reminder <i class="fa-solid fa-plus"></i></button>
+    </form>
+    <p class="help-text" style="margin-top:13px">Dates on sample scholarships are illustrative. Verify every date with its provider.</p>
+  </section>
+  <section class="panel span-8">
+    <div class="panel-heading">
+      <div><p class="eyebrow">YOUR APPLICATIONS</p><h2>Saved items</h2></div>
+    </div>
+    {% if items %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Opportunity</th><th>Type</th><th>Deadline</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+        {% for item in items %}
+          <tr>
+            <td><strong>{{ item.title }}</strong></td>
+            <td>{{ item.item_type|title }}</td>
+            <td>
+              {% if item.deadline %}
+                {{ item.deadline }}
+                {% if item.deadline < today and item.status != 'Completed' %}<span class="badge badge-warm">Past due</span>{% endif %}
+              {% else %}<span class="muted">Not set</span>{% endif %}
+            </td>
+            <td><span class="badge {{ 'badge-green' if item.status == 'Completed' else 'badge-warm' if item.deadline and item.deadline < today else '' }}">{{ item.status }}</span></td>
+            <td class="admin-actions">
+              {% if item.status != 'Completed' %}
+              <form method="post">
+                <input type="hidden" name="action" value="complete">
+                <input type="hidden" name="item_id" value="{{ item.id }}">
+                <button class="btn btn-small btn-light" type="submit" aria-label="Mark {{ item.title }} complete"><i class="fa-solid fa-check"></i> Done</button>
+              </form>
+              {% endif %}
+              <form method="post" action="{{ url_for('delete_deadline', item_id=item.id) }}" onsubmit="return confirm('Remove this saved item?')">
+                <button class="btn btn-small btn-danger" type="submit" aria-label="Remove {{ item.title }}"><i class="fa-regular fa-trash-can"></i></button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state"><i class="fa-regular fa-calendar"></i>No saved opportunities yet. Save a scholarship or add a personal reminder.</div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
